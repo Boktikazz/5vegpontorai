@@ -13,9 +13,9 @@ export const App = () => {
     <>
       <nav className="navbar navbar-expand-sm navbar-light bg-light">
        <div className="container-fluid">
-    <NavLink className="navbar-brand" to="/"> Gyakorló feladatsor - Menü</NavLink>
+    <NavLink className="navbar-brand" to="/"> Egy majdnem jó feladat</NavLink>
 
-    {/* Hamburger gomb */}
+    {/*kene ha vona*/}
     <button 
       className="navbar-toggler" 
       type="button" 
@@ -32,13 +32,31 @@ export const App = () => {
           <li className="nav-item">
             <NavLink to={'/'} className={({isActive}) => 
             "nav-link" + (isActive ? " active" : "")}>
-            <span className="nav-link"><i className="bi bi-text-paragraph"></i>Termékek</span>
+            <span className="nav-link"><i className="bi bi-text-paragraph"></i>FelhasználóK</span>
             </NavLink>
           </li>
                     <li className="nav-item">
             <NavLink to={'/product-new'} className={({isActive}) => 
             "nav-link" + (isActive ? " active" : "")}>
-            <span className="nav-link"><i className="bi bi-pencil-square"></i>Új termék</span>
+            <span className="nav-link"><i className="bi bi-pencil-square"></i>Új felhasználók</span>
+            </NavLink>
+          </li>
+                    <li className="nav-item">
+            <NavLink to={'/product-mod/:productId'} className={({isActive}) => 
+            "nav-link" + (isActive ? " active" : "")}>
+            <span className="nav-link"><i className="bi bi-text-paragraph"></i>Módosítás</span>
+            </NavLink>
+          </li>
+            <li className="nav-item">
+            <NavLink to={'/product/:productId'} className={({isActive}) => 
+            "nav-link" + (isActive ? " active" : "")}>
+            <span className="nav-link"><i className="bi bi-text-paragraph"></i>Felhasználók Id</span>
+            </NavLink>
+          </li>
+           <li className="nav-item">
+            <NavLink to={'/product-del/:productId'} className={({isActive}) => 
+            "nav-link" + (isActive ? " active" : "")}>
+            <span className="nav-link"><i className="bi bi-text-paragraph"></i>Törlés</span>
             </NavLink>
           </li>
         </ul>
@@ -48,10 +66,10 @@ export const App = () => {
 
       <Routes>
         <Route path="/" element={<Products />} />
-        <Route path="/Product-new" element={<New />} />
-        <Route path="/Product-mod/:ProductId" element={<Mod />} />
-        <Route path="/Product/:ProductId" element={<Single />} />
-        <Route path="/Product-del/:ProductId" element={<Del />} />
+        <Route path="/product-new" element={<New />} />
+        <Route path="/product-mod/:productId" element={<Mod />} />
+        <Route path="/product/:productId" element={<Single />} />
+        <Route path="/product-del/:productId" element={<Del />} />
       </Routes>
     </>
   )

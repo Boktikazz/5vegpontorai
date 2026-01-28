@@ -1,120 +1,78 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
+import axios from "axios";
 import "../App.css";
-import { productsApi } from "../api/products";
+
+const API_URL = "https://itmp.sulla.hu/api/users";
 
 export const Mod = () => {
   const navigate = useNavigate();
-  const { productId: id } = useParams();
+  const { productId } = useParams();
 
-  const [adat, setAdat] = useState({ name: "", price: "" });
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
+  const [adat, setAdat] = useState({
+    id: "",
+    name: "",
+    email: "",
+  });
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
+    axios
+      .get(`${API_URL}/${productId}`)
+      .then((res) => setAdat(res.data))
+      .catch((err) =>
+        console.error("Hiba a felhasználó betöltésekor:", err)
+      );
+  }, [productId]);
 
-    productsApi
-      .get(id)
-      .then((data) => setAdat({ name: data.name ?? "", price: data.price ?? "" }))
-      .catch((err) => {
-        console.error("Hiba lekéréskor:", err);
-        setError("Nem sikerült betölteni a termék adatait.");
-      })
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  const handleInputChange = (event) => {
-    const { name, value } = event.target;
+  const handleChange = (e) => {
+    const { name, value } = e.target;
     setAdat((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    setError(null);
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-    if (!adat.name.trim()) {
-      setError("A név megadása kötelező.");
-      return;
-    }
-    if (adat.price === "" || isNaN(Number(adat.price))) {
-      setError("Az árnak számnak kell lennie.");
-      return;
-    }
-
-    try {
-      setSaving(true);
-
-      await productsApi.update(id, {
-        name: adat.name.trim(),
-        price: Number(adat.price),
-      });
-
-      navigate("/");
-    } catch (err) {
-      console.error("Hiba az adatok mentése közben:", err);
-      setError("Nem sikerült elmenteni a módosításokat.");
-    } finally {
-      setSaving(false);
-    }
+    axios
+      .put(`${API_URL}/${productId}`, {
+        name: adat.name,
+        email: adat.email,
+      })
+      .then(() => navigate("/"))
+      .catch((err) =>
+        console.error("Hiba módosításkor:", err)
+      );
   };
 
-  if (loading) {
-    return <p>Betöltés...</p>;
-  }
-
   return (
-    <div className="p-5 content bg-whitesmoke text-center">
-      <h2>Termék módosítása</h2>
-
-      {error && (
-        <div className="alert alert-danger" role="alert">
-          {error}
-        </div>
-      )}
+    <div className="p-5 text-center">
+      <h2>Felhasználó módosítása</h2>
 
       <form onSubmit={handleSubmit}>
-        <div className="form-group row pb-3">
-          <label htmlFor="name" className="form-label">
-            Név
-          </label>
+        <div className="form-group pb-3">
+          <label>Név</label>
           <input
             type="text"
             className="form-control"
-            id="name"
             name="name"
             value={adat.name}
-            onChange={handleInputChange}
-            disabled={saving}
+            onChange={handleChange}
           />
         </div>
 
-        <div className="form-group row pb-3">
-          <label htmlFor="price" className="form-label">
-            Ár
-          </label>
+        <div className="form-group pb-3">
+          <label>Email</label>
           <input
-            type="text"
+            type="email"
             className="form-control"
-            id="price"
-            name="price"
-            value={adat.price}
-            onChange={handleInputChange}
-            disabled={saving}
+            name="email"
+            value={adat.email}
+            onChange={handleChange}
           />
         </div>
 
-        <button type="submit" className="btn btn-success" disabled={saving}>
-          {saving ? "Mentés..." : "Mentés"}
-        </button>
-        &nbsp;&nbsp;&nbsp;
-        <span className="btn btn-warning">
-          <Link to="/" style={{ textDecoration: "none", color: "red" }}>
-            Vissza
-          </Link>
-        </span>
+        <button className="btn btn-success">Mentés</button>
+        &nbsp;
+        <Link to="/" className="btn btn-warning">Vissza</Link>
       </form>
     </div>
   );

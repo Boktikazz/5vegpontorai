@@ -6,8 +6,9 @@ import { productsApi } from "../api/products";
 export const New = () => {
   const navigate = useNavigate();
 
+  const [id, setId] = useState("");
   const [name, setName] = useState("");
-  const [price, setPrice] = useState("");
+  const [email, setEmail] = useState("");
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -16,12 +17,18 @@ export const New = () => {
     event.preventDefault();
     setError(null);
 
+    if (id === "" || isNaN(Number(id))) {
+      setError("Az ID megadása kötelező és számnak kell lennie.");
+      return;
+    }
+
     if (!name.trim()) {
       setError("A név megadása kötelező.");
       return;
     }
-    if (price === "" || isNaN(Number(price))) {
-      setError("Az árnak számnak kell lennie.");
+
+    if (!email.trim() || !email.includes("@")) {
+      setError("Érvényes email címet adj meg.");
       return;
     }
 
@@ -29,14 +36,15 @@ export const New = () => {
       setSaving(true);
 
       await productsApi.create({
+        id: Number(id),
         name: name.trim(),
-        price: Number(price),
+        email: email.trim(),
       });
 
       navigate("/");
     } catch (err) {
       console.error("Hiba az adatok mentése közben:", err);
-      setError("Nem sikerült elmenteni a terméket.");
+      setError("Nem sikerült elmenteni az adatokat.");
     } finally {
       setSaving(false);
     }
@@ -44,7 +52,7 @@ export const New = () => {
 
   return (
     <div className="p-5 content bg-whitesmoke text-center">
-      <h2>Új termék</h2>
+      <h2>Új adat felvétele</h2>
 
       {error && (
         <div className="alert alert-danger" role="alert">
@@ -54,14 +62,23 @@ export const New = () => {
 
       <form onSubmit={onSubmit}>
         <div className="form-group row pb-3">
-          <label htmlFor="name" className="form-label">
-            Név
-          </label>
+          <label htmlFor="id" className="form-label">ID</label>
+          <input
+            type="number"
+            className="form-control"
+            id="id"
+            value={id}
+            onChange={(e) => setId(e.target.value)}
+            disabled={saving}
+          />
+        </div>
+
+        <div className="form-group row pb-3">
+          <label htmlFor="name" className="form-label">Név</label>
           <input
             type="text"
             className="form-control"
             id="name"
-            name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={saving}
@@ -69,16 +86,13 @@ export const New = () => {
         </div>
 
         <div className="form-group row pb-3">
-          <label htmlFor="price" className="form-label">
-            Ár
-          </label>
+          <label htmlFor="email" className="form-label">Email</label>
           <input
-            type="text"
+            type="email"
             className="form-control"
-            id="price"
-            name="price"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
+            id="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             disabled={saving}
           />
         </div>
